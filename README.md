@@ -119,7 +119,7 @@ python tests/test_question.py
 
 ### Bölüm 2: JOIN Sorguları
 
-6. Kursa **kayıtlı olan** öğrencilerin isimlerini listele. (`first_name`, `last_name` — tekrar etmeyen, `student_id`'ye göre sıralı)
+6. Kursa **kayıtlı olan** öğrencilerin isimlerini listele. (`first_name`, `last_name` — tekrar etmeyen)
 
 7. **Veritabanı** kategorisindeki kurslara kayıtlı öğrenci sayısını bul. (`course_name`, `student_count` — `course_id`'ye göre sıralı)
 
