@@ -33,8 +33,15 @@ USER_ID = 0  # ← BURAYI DEĞİŞTİR
 
 
 def run_common_test(expected_data, tested_func):
+    # Soru sıralama istiyorsa: satırlar birebir ve aynı sırada olmalı
     result = tested_func()
     assert result == expected_data
+
+
+def run_unordered_test(expected_data, tested_func):
+    # Soru sıralama istemiyorsa: sıra serbest, ama satırlar (tekrarlar dahil) ve kolonlar birebir aynı olmalı
+    result = tested_func()
+    assert sorted(result) == sorted(expected_data)
 
 
 # Q1: Yaşı 22'den büyük öğrencileri listele (tüm kolonlar)
@@ -42,8 +49,9 @@ def test_question_1_query():
     expected = [
         (2, 'Ayşe', 'Demir', 'ayse@example.com', 23),
         (4, 'Zeynep', 'Aydın', 'zeynep@example.com', 24),
+        (6, 'Selin Ada', 'Koç', 'selin@example.com', 27),
     ]
-    run_common_test(expected, question_1_query)
+    run_unordered_test(expected, question_1_query)
 
 
 # Q2: Kurs kategorisi 'Veritabanı' olanları getir (tüm kolonlar)
@@ -52,7 +60,7 @@ def test_question_2_query():
         (1, 'SQL Temelleri', 'Veritabanı'),
         (2, 'İleri SQL', 'Veritabanı'),
     ]
-    run_common_test(expected, question_2_query)
+    run_unordered_test(expected, question_2_query)
 
 
 # Q3: İsmi 'A' harfi ile başlayan öğrencileri bul (tüm kolonlar)
@@ -61,7 +69,7 @@ def test_question_3_query():
         (1, 'Ahmet', 'Yılmaz', 'ahmet@example.com', 21),
         (2, 'Ayşe', 'Demir', 'ayse@example.com', 23),
     ]
-    run_common_test(expected, question_3_query)
+    run_unordered_test(expected, question_3_query)
 
 
 # Q4: Kurs ismi içinde 'SQL' geçenleri listele (tüm kolonlar)
@@ -69,8 +77,9 @@ def test_question_4_query():
     expected = [
         (1, 'SQL Temelleri', 'Veritabanı'),
         (2, 'İleri SQL', 'Veritabanı'),
+        (5, 'Python ile SQL', 'Programlama'),
     ]
-    run_common_test(expected, question_4_query)
+    run_unordered_test(expected, question_4_query)
 
 
 # Q5: Yaşı 22 ile 24 arasında olan öğrencileri getir (tüm kolonlar)
@@ -80,38 +89,37 @@ def test_question_5_query():
         (3, 'Mehmet', 'Kaya', 'mehmet@example.com', 22),
         (4, 'Zeynep', 'Aydın', 'zeynep@example.com', 24),
     ]
-    run_common_test(expected, question_5_query)
+    run_unordered_test(expected, question_5_query)
 
 
-# Q6: Kursa kayıtlı olan öğrencilerin isimlerini listele (first_name, last_name — DISTINCT)
+# Q6: Kursa kayıtlı olan öğrencilerin isimlerini listele (first_name, last_name — tekrar etmeyen)
 def test_question_6_query():
-    expected = {
+    expected = [
         ('Ahmet', 'Yılmaz'),
         ('Ayşe', 'Demir'),
         ('Mehmet', 'Kaya'),
         ('Zeynep', 'Aydın'),
-    }
-    result = question_6_query()
-    assert set(result) == expected
+    ]
+    run_unordered_test(expected, question_6_query)
 
 
-# Q7: Veritabanı kategorisindeki kurslara kayıtlı öğrenci sayısını bul (course_name, student_count)
+# Q7: Veritabanı kategorisindeki kurslara kayıtlı öğrenci sayısını bul (course_name, student_count — course_id sıralı)
 def test_question_7_query():
-    expected = {
-        ('SQL Temelleri', 2),
-        ('İleri SQL', 1),
-    }
-    result = question_7_query()
-    assert set(result) == expected
+    expected = [
+        ('SQL Temelleri', 3),
+        ('İleri SQL', 2),
+    ]
+    run_common_test(expected, question_7_query)
 
 
-# Q8: Her kursun adını ve bu kursu veren öğretmenin adını getir (course_name, instructor_name)
+# Q8: Her kursun adını ve bu kursu veren öğretmenin adını getir (course_name, instructor_name — course_id sıralı)
 def test_question_8_query():
     expected = [
         ('SQL Temelleri', 'Ali Hoca'),
         ('İleri SQL', 'Ali Hoca'),
         ('JavaScript 101', 'Elif Hoca'),
         ('Python Giriş', 'Murat Hoca'),
+        ('Python ile SQL', 'Murat Hoca'),
     ]
     run_common_test(expected, question_8_query)
 
@@ -120,46 +128,56 @@ def test_question_8_query():
 def test_question_9_query():
     expected = [
         (5, 'Can', 'Öztürk', 'can@example.com', 20),
+        (6, 'Selin Ada', 'Koç', 'selin@example.com', 27),
     ]
-    run_common_test(expected, question_9_query)
+    run_unordered_test(expected, question_9_query)
 
 
 # Q10: Kurslara göre ortalama öğrenci yaşı (course_name, avg_age)
+# Not: 'İleri SQL' alfabetik sırada veritabanının dil ayarına (collation) göre başa ya da sona düşebildiği
+# için burada sıra kontrol edilmiyor; değerler ve satır sayısı birebir kontrol ediliyor.
 def test_question_10_query():
-    result = question_10_query()
-    avg_ages = {r[0]: r[1] for r in result}
-    assert avg_ages['SQL Temelleri'] == Decimal('22.0000000000000000')
-    assert avg_ages['İleri SQL'] == Decimal('21.0000000000000000')
-    assert avg_ages['JavaScript 101'] == Decimal('22.0000000000000000')
-    assert avg_ages['Python Giriş'] == Decimal('24.0000000000000000')
+    expected = [
+        ('SQL Temelleri', Decimal('22')),
+        ('İleri SQL', Decimal('22.5')),
+        ('JavaScript 101', Decimal('22')),
+        ('Python Giriş', Decimal('24')),
+        ('Python ile SQL', Decimal('23')),
+    ]
+    run_unordered_test(expected, question_10_query)
 
 
-# Q11: Öğrenci başına toplam kayıtlı kurs sayısı (first_name, last_name, total_courses)
+# Q11: Öğrenci başına toplam kayıt sayısı (first_name, last_name, total_courses — student_id sıralı)
 def test_question_11_query():
-    result = question_11_query()
-    counts = {(r[0], r[1]): r[2] for r in result}
-    assert counts[('Ahmet', 'Yılmaz')] == 2
-    assert counts[('Ayşe', 'Demir')] == 1
-    assert counts[('Mehmet', 'Kaya')] == 1
-    assert counts[('Zeynep', 'Aydın')] == 1
+    expected = [
+        ('Ahmet', 'Yılmaz', 2),
+        ('Ayşe', 'Demir', 2),
+        ('Mehmet', 'Kaya', 3),
+        ('Zeynep', 'Aydın', 2),
+    ]
+    run_common_test(expected, question_11_query)
 
 
 # Q12: Birden fazla kurs veren öğretmenler (instructor_name, total_courses)
 def test_question_12_query():
     expected = [
         ('Ali Hoca', 2),
+        ('Murat Hoca', 2),
     ]
-    run_common_test(expected, question_12_query)
+    run_unordered_test(expected, question_12_query)
 
 
 # Q13: Kurslara göre kaç farklı öğrenci kayıtlı (course_name, unique_students)
+# Not: Q10'daki gibi alfabetik sıra kontrol edilmiyor (collation farkı).
 def test_question_13_query():
-    result = question_13_query()
-    counts = {r[0]: r[1] for r in result}
-    assert counts['SQL Temelleri'] == 2
-    assert counts['İleri SQL'] == 1
-    assert counts['JavaScript 101'] == 1
-    assert counts['Python Giriş'] == 1
+    expected = [
+        ('SQL Temelleri', 3),
+        ('İleri SQL', 2),
+        ('JavaScript 101', 1),
+        ('Python Giriş', 1),
+        ('Python ile SQL', 1),
+    ]
+    run_unordered_test(expected, question_13_query)
 
 
 # Q14: Hem 'SQL Temelleri' hem 'İleri SQL' kursuna kayıtlı öğrenciler (first_name, last_name)
@@ -167,10 +185,10 @@ def test_question_14_query():
     expected = [
         ('Ahmet', 'Yılmaz'),
     ]
-    run_common_test(expected, question_14_query)
+    run_unordered_test(expected, question_14_query)
 
 
-# Q15: Kurs, öğretmen, öğrenci ve kayıt tarihlerini birleştir
+# Q15: Kurs, öğretmen, öğrenci ve kayıt tarihlerini birleştir (enrollment_id sıralı)
 def test_question_15_query():
     expected = [
         ('Ahmet', 'Yılmaz', 'SQL Temelleri', 'Ali Hoca', datetime.date(2023, 10, 1)),
@@ -178,6 +196,10 @@ def test_question_15_query():
         ('Ayşe', 'Demir', 'SQL Temelleri', 'Ali Hoca', datetime.date(2023, 10, 1)),
         ('Mehmet', 'Kaya', 'JavaScript 101', 'Elif Hoca', datetime.date(2023, 9, 20)),
         ('Zeynep', 'Aydın', 'Python Giriş', 'Murat Hoca', datetime.date(2023, 8, 15)),
+        ('Mehmet', 'Kaya', 'JavaScript 101', 'Elif Hoca', datetime.date(2024, 2, 10)),
+        ('Ayşe', 'Demir', 'Python ile SQL', 'Murat Hoca', datetime.date(2023, 12, 1)),
+        ('Zeynep', 'Aydın', 'İleri SQL', 'Ali Hoca', datetime.date(2023, 12, 5)),
+        ('Mehmet', 'Kaya', 'SQL Temelleri', 'Ali Hoca', datetime.date(2024, 1, 15)),
     ]
     run_common_test(expected, question_15_query)
 

@@ -127,15 +127,15 @@ python tests/test_question.py
 
 9. Hiçbir kursa **kayıtlı olmayan** öğrencileri listele. (Tüm sütunlar)
 
-10. Kurslara göre **ortalama öğrenci yaşı** nedir? (`course_name`, `avg_age` — `course_name`'e göre alfabetik sıralı)
+10. Kurslara göre **ortalama öğrenci yaşı** nedir? (`course_name`, `avg_age`)
 
 ### Bölüm 3: İleri JOIN ve GROUP BY
 
-11. Öğrenci başına toplam kaç kursa kayıtlı olduklarını listele. (`first_name`, `last_name`, `total_courses` — `student_id`'ye göre sıralı)
+11. Kursa kayıtlı her öğrencinin **toplam kayıt sayısını** listele. Aynı kursa ikinci kez kayıt da ayrı sayılır; hiç kaydı olmayan öğrenciler listede yer almaz. (`first_name`, `last_name`, `total_courses` — `student_id`'ye göre sıralı)
 
 12. **Birden fazla** kurs veren öğretmenleri listele. (`instructor_name`, `total_courses`)
 
-13. Kurslara göre kaç **farklı** öğrenci kayıtlı? (`course_name`, `unique_students` — `course_name`'e göre alfabetik sıralı)
+13. Kurslara göre kaç **farklı** öğrenci kayıtlı? Aynı öğrencinin aynı kursa tekrar kaydı bir kez sayılır. (`course_name`, `unique_students`)
 
 14. Hem **'SQL Temelleri'** hem de **'İleri SQL'** kursuna kayıtlı öğrencileri bul. (`first_name`, `last_name`)
 
